@@ -11,7 +11,6 @@ import java.util.*;
 public class Main {
     public static void main(String[] args) {
         try {
-            // 1. Читаем входной JSON
             String content = Files.readString(Path.of("src/main/resources/input_example.json"));
             JsonObject data = JsonParser.parseString(content).getAsJsonObject();
             JsonArray graphs = data.getAsJsonArray("graphs");
@@ -21,17 +20,14 @@ public class Main {
 
             CsvRunner csv = new CsvRunner("src/main/resources/results.csv");
 
-            // 2. Обрабатываем каждый граф
             for (JsonElement element : graphs) {
                 JsonObject g = element.getAsJsonObject();
                 int graphId = g.get("id").getAsInt();
 
-                // Узлы
                 List<String> nodes = new ArrayList<>();
                 for (JsonElement node : g.getAsJsonArray("nodes"))
                     nodes.add(node.getAsString());
 
-                // Рёбра
                 List<Map<String, Object>> edges = new ArrayList<>();
                 for (JsonElement e : g.getAsJsonArray("edges")) {
                     JsonObject edge = e.getAsJsonObject();
@@ -42,11 +38,9 @@ public class Main {
                     edges.add(edgeMap);
                 }
 
-                // 3. Вычисляем MST
                 Map<String, Object> primRes = Prim.findMST(nodes, edges);
                 Map<String, Object> kruskalRes = Kruskal.findMST(nodes, edges);
 
-                // 4. Формируем JSON для вывода
                 JsonObject result = new JsonObject();
                 result.addProperty("graph_id", graphId);
 
@@ -60,7 +54,6 @@ public class Main {
 
                 results.add(result);
 
-                // 5. Добавляем строку в CSV
                 csv.addRow(graphId, "Prim", nodes.size(),
                         primRes.get("total_cost"),
                         primRes.get("execution_time_ms"),
@@ -72,7 +65,6 @@ public class Main {
                         kruskalRes.get("operations_count"));
             }
 
-            // 6. Сохраняем результат
             finalOutput.add("results", results);
             FileWriter writer = new FileWriter("src/main/resources/output.json");
             new GsonBuilder().setPrettyPrinting().create().toJson(finalOutput, writer);
@@ -80,7 +72,7 @@ public class Main {
 
             csv.writeToFile();
 
-            System.out.println("✅ Results saved to src/main/resources/output.json and results.csv");
+            System.out.println(" Results saved to src/main/resources/output.json and results.csv");
         } catch (Exception e) {
             e.printStackTrace();
         }
