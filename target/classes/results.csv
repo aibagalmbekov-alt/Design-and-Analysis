@@ -1,0 +1,5 @@
+id,algorithm name,vertices,total cost,execution time (ms),operation count
+1,Prim,5,16,6.3592,9
+1,Kruskal,5,16,20.5823,7
+2,Prim,4,6,0.1185,5
+2,Kruskal,4,6,0.0325,5
